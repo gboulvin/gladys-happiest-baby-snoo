@@ -1,41 +1,38 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
-//
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
-//
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
-//
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// Scene actions: operations a scene author places in a scene. Each one is
+// declared in the manifest `scene_actions` (same keys) and registered by
+// index.js with `gladys.onSceneAction`. `fields` arrive resolved; a
+// `"source": "devices"` field is the external_id of the chosen bassinet.
+// Throwing fails this action only (e.g. the Snoo is offline).
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import { LEVEL_OPTION_TO_NUMBER } from './snoo/model.js';
 
 const logger = createLogger({ name: 'scenes' });
 
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  async set_level(service, { fields }) {
+    const level = LEVEL_OPTION_TO_NUMBER[fields.level];
+    if (level === undefined) {
+      throw new Error(`Unknown level "${fields.level}"`);
+    }
+    logger.info(`Scene action set_level <- ${fields.device} ${fields.level}`);
+    await service.setLevel(fields.device, level);
+    return { sent: true };
+  },
+
+  async set_white_noise(service, { fields }) {
+    const on = fields.state === 'on';
+    logger.info(`Scene action set_white_noise <- ${fields.device} ${fields.state}`);
+    const timeout = fields.timeout === undefined ? undefined : Number(fields.timeout);
+    await service.setWhiteNoise(fields.device, on, timeout);
+    return { sent: true };
+  },
+
+  async refresh_status(service, { fields }) {
+    logger.info(`Scene action refresh_status <- ${fields.device}`);
+    await service.refresh(fields.device);
+    return { sent: true };
   },
 };

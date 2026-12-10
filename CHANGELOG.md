@@ -12,6 +12,18 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the Happiest Baby Snoo integration, created from the Gladys JavaScript template.
+- Happiest Baby Snoo integration: Cognito login with the Snoo app account, one Gladys device per bassinet (rocking, level, hold, white noise, sleep state, time left, safety clips), live state and commands over the cloud MQTT link, with a minimal built-in MQTT client.
+- Scene triggers: sleep state changed, baby is crying, safety clip opened.
+- Scene actions: set the rocking level, set the white noise, refresh the status.
+- Dashboard widget showing the Snoo state with start/stop and white noise buttons.
+- Manifest texts and documentation in English, French, German and Spanish; a cover drawn for the integration.
+
+### Changed
+
+- `@gladysassistant/integration-sdk` checked against the latest release (0.16.1, unchanged).
+
+### Removed
+
+- The template's demo devices, weather provider, demo scene entries and widget.
 
 [Unreleased]: https://github.com/gboulvin/gladys-happiest-baby-snoo/commits/main

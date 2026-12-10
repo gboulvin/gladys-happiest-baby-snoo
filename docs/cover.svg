@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2a5e"/>
+      <stop offset="1" stop-color="#3b4f9a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="534" fill="url(#sky)"/>
+  <!-- stars -->
+  <g fill="#fff6c9">
+    <circle cx="90" cy="70" r="3"/><circle cx="210" cy="40" r="2"/><circle cx="330" cy="95" r="2.5"/>
+    <circle cx="620" cy="60" r="3"/><circle cx="720" cy="130" r="2"/><circle cx="520" cy="35" r="2"/>
+    <circle cx="60" cy="170" r="2"/><circle cx="750" cy="45" r="2.5"/>
+  </g>
+  <!-- crescent moon -->
+  <path d="M655 110a52 52 0 1 0 38 88a42 42 0 1 1-38-88z" fill="#ffe27a"/>
+  <!-- title -->
+  <text x="400" y="110" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="68" font-weight="700" fill="#ffffff">Happiest Baby</text>
+  <text x="400" y="185" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="68" font-weight="700" fill="#9fd0ff">Snoo</text>
+  <!-- bassinet: rocking arcs -->
+  <g fill="none" stroke="#9fd0ff" stroke-width="6" stroke-linecap="round" opacity="0.6">
+    <path d="M150 440q250 60 500 0"/>
+    <path d="M110 465q290 80 580 0" opacity="0.6"/>
+  </g>
+  <!-- bassinet body -->
+  <path d="M190 330h420q0 100-210 100t-210-100z" fill="#f4f6ff"/>
+  <path d="M190 330h420" stroke="#c9d3ff" stroke-width="10" stroke-linecap="round"/>
+  <!-- swaddled baby -->
+  <ellipse cx="400" cy="318" rx="95" ry="34" fill="#ffd9c2"/>
+  <path d="M310 322q90-52 180 0v14h-180z" fill="#8fb4ff"/>
+  <circle cx="338" cy="305" r="26" fill="#ffd9c2"/>
+  <path d="M326 303q6 5 12 0M341 303q6 5 12 0" stroke="#4a3a5a" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- legs -->
+  <path d="M260 430l-24 50M540 430l24 50" stroke="#f4f6ff" stroke-width="12" stroke-linecap="round"/>
+  <!-- white noise waves -->
+  <g fill="none" stroke="#ffe27a" stroke-width="5" stroke-linecap="round">
+    <path d="M520 260q16 16 0 32"/>
+    <path d="M540 245q28 31 0 62"/>
+    <path d="M560 230q40 46 0 92"/>
+  </g>
+</svg>
