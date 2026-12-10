@@ -4,146 +4,372 @@
   "name": "Happiest Baby Snoo",
   "description": {
     "en": "Snoo smart bassinet: rocking level, white noise, sleep states",
-    "fr": "Intégration Happiest Baby Snoo pour Gladys Assistant.",
-    "de": "Happiest Baby Snoo-Integration für Gladys Assistant.",
-    "es": "Integración de Happiest Baby Snoo para Gladys Assistant."
+    "fr": "Berceau connecté Snoo : niveau de bercement, bruit blanc, états de sommeil",
+    "de": "Snoo Smart-Babybett: Schaukelstufe, weißes Rauschen, Schlafzustände",
+    "es": "Cuna inteligente Snoo: nivel de balanceo, ruido blanco y estados de sueño"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-happiest-baby-snoo:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-happiest-baby-snoo/main/cover.png",
   "categories": ["appliances"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Happiest Baby account",
+        "fr": "Compte Happiest Baby",
+        "de": "Happiest-Baby-Konto",
+        "es": "Cuenta Happiest Baby"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "Sign in with the account of the Happiest Baby (Snoo) app. The credentials stay in your Gladys and are only sent to Happiest Baby.",
+        "fr": "Connectez-vous avec le compte de l'application Happiest Baby (Snoo). Les identifiants restent dans votre Gladys et ne sont envoyés qu'à Happiest Baby.",
+        "de": "Melden Sie sich mit dem Konto der Happiest-Baby-App (Snoo) an. Die Zugangsdaten bleiben in Ihrem Gladys und gehen nur an Happiest Baby.",
+        "es": "Inicia sesión con la cuenta de la app Happiest Baby (Snoo). Las credenciales quedan en tu Gladys y solo se envían a Happiest Baby."
+      }
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "email",
+      "type": "string",
+      "label": {
+        "en": "E-mail",
+        "fr": "E-mail",
+        "de": "E-Mail",
+        "es": "Correo electrónico"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "placeholder": {
+        "en": "name@example.com",
+        "fr": "nom@exemple.fr",
+        "de": "name@beispiel.de",
+        "es": "nombre@ejemplo.es"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
+      "required": true
+    },
+    {
+      "key": "white_noise_timeout",
+      "type": "number",
+      "label": {
+        "en": "White noise duration (min)",
+        "fr": "Durée du bruit blanc (min)",
+        "de": "Dauer des weißen Rauschens (Min.)",
+        "es": "Duración del ruido blanco (min)"
+      },
+      "description": {
+        "en": "How long the white noise stays on when started from Gladys, in minutes (steps of 5).",
+        "fr": "Durée du bruit blanc quand il est lancé depuis Gladys, en minutes (par pas de 5).",
+        "de": "Wie lange das weiße Rauschen läuft, wenn es von Gladys gestartet wird, in Minuten (5er-Schritte).",
+        "es": "Cuánto dura el ruido blanco al iniciarlo desde Gladys, en minutos (de 5 en 5)."
+      },
+      "required": false,
+      "default": 15,
+      "min": 5,
       "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
-      },
-      "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "state_changed",
+      "label": {
+        "en": "Sleep state changed",
+        "fr": "État de sommeil modifié",
+        "de": "Schlafstatus geändert",
+        "es": "Estado de sueño modificado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The Snoo moved to another state or rocking level.",
+        "fr": "Le Snoo est passé à un autre état ou niveau de bercement.",
+        "de": "Der Snoo hat Zustand oder Schaukelstufe gewechselt.",
+        "es": "El Snoo cambió de estado o de nivel de balanceo."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Snoo",
+            "fr": "Snoo",
+            "de": "Snoo",
+            "es": "Snoo"
+          }
         },
         {
-          "key": "target",
+          "key": "state",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "baseline",
+              "label": {
+                "en": "Baseline",
+                "fr": "Base",
+                "de": "Basis",
+                "es": "Base"
+              }
+            },
+            {
+              "value": "level1",
+              "label": {
+                "en": "Level 1",
+                "fr": "Niveau 1",
+                "de": "Stufe 1",
+                "es": "Nivel 1"
+              }
+            },
+            {
+              "value": "level2",
+              "label": {
+                "en": "Level 2",
+                "fr": "Niveau 2",
+                "de": "Stufe 2",
+                "es": "Nivel 2"
+              }
+            },
+            {
+              "value": "level3",
+              "label": {
+                "en": "Level 3",
+                "fr": "Niveau 3",
+                "de": "Stufe 3",
+                "es": "Nivel 3"
+              }
+            },
+            {
+              "value": "level4",
+              "label": {
+                "en": "Level 4",
+                "fr": "Niveau 4",
+                "de": "Stufe 4",
+                "es": "Nivel 4"
+              }
+            },
+            {
+              "value": "weaning_baseline",
+              "label": {
+                "en": "Weaning baseline",
+                "fr": "Base de sevrage",
+                "de": "Entwöhnungs-Basis",
+                "es": "Base de destete"
+              }
+            },
+            {
+              "value": "pretimeout",
+              "label": {
+                "en": "Pre-timeout",
+                "fr": "Pré-arrêt",
+                "de": "Vor-Timeout",
+                "es": "Pre-parada"
+              }
+            },
+            {
+              "value": "timeout",
+              "label": {
+                "en": "Timeout",
+                "fr": "Arrêt automatique",
+                "de": "Timeout",
+                "es": "Parada automática"
+              }
+            },
+            {
+              "value": "suspended",
+              "label": {
+                "en": "Suspended",
+                "fr": "Suspendu",
+                "de": "Pausiert",
+                "es": "Suspendido"
+              }
+            },
+            {
+              "value": "online",
+              "label": {
+                "en": "Stopped",
+                "fr": "Arrêté",
+                "de": "Gestoppt",
+                "es": "Detenido"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "state",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          }
+        },
+        {
+          "key": "level",
+          "type": "string",
+          "label": {
+            "en": "Level (0 stopped, 1 baseline, 2-5 levels 1-4)",
+            "fr": "Niveau (0 arrêté, 1 base, 2-5 niveaux 1-4)",
+            "de": "Stufe (0 gestoppt, 1 Basis, 2-5 Stufen 1-4)",
+            "es": "Nivel (0 detenido, 1 base, 2-5 niveles 1-4)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "cry_detected",
+      "label": {
+        "en": "Baby is crying",
+        "fr": "Bébé pleure",
+        "de": "Baby weint",
+        "es": "El bebé llora"
+      },
+      "description": {
+        "en": "The Snoo detected crying and reacts.",
+        "fr": "Le Snoo a détecté des pleurs et réagit.",
+        "de": "Der Snoo hat Weinen erkannt und reagiert.",
+        "es": "El Snoo detectó llanto y reacciona."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Snoo",
+            "fr": "Snoo",
+            "de": "Snoo",
+            "es": "Snoo"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "Current state",
+            "fr": "État actuel",
+            "de": "Aktueller Zustand",
+            "es": "Estado actual"
+          }
+        }
+      ]
+    },
+    {
+      "key": "safety_clip_opened",
+      "label": {
+        "en": "Safety clip opened",
+        "fr": "Clip de sécurité ouvert",
+        "de": "Sicherheitsclip geöffnet",
+        "es": "Clip de seguridad abierto"
+      },
+      "description": {
+        "en": "A safety clip of the Snoo was unfastened.",
+        "fr": "Un clip de sécurité du Snoo a été détaché.",
+        "de": "Ein Sicherheitsclip des Snoo wurde geöffnet.",
+        "es": "Se soltó un clip de seguridad del Snoo."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Snoo",
+            "fr": "Snoo",
+            "de": "Snoo",
+            "es": "Snoo"
+          }
+        },
+        {
+          "key": "side",
+          "type": "multi_select",
+          "label": {
+            "en": "Side",
+            "fr": "Côté",
+            "de": "Seite",
+            "es": "Lado"
+          },
+          "options": [
+            {
+              "value": "left",
+              "label": {
+                "en": "Left",
+                "fr": "Gauche",
+                "de": "Links",
+                "es": "Izquierda"
+              }
+            },
+            {
+              "value": "right",
+              "label": {
+                "en": "Right",
+                "fr": "Droit",
+                "de": "Rechts",
+                "es": "Derecha"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "side",
+          "type": "string",
+          "label": {
+            "en": "Side",
+            "fr": "Côté",
+            "de": "Seite",
+            "es": "Lado"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "set_level",
+      "label": {
+        "en": "Set the rocking level",
+        "fr": "Régler le niveau de bercement",
+        "de": "Schaukelstufe einstellen",
+        "es": "Ajustar el nivel de balanceo"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Start the Snoo at a level, or stop it.",
+        "fr": "Démarre le Snoo à un niveau, ou l'arrête.",
+        "de": "Startet den Snoo auf einer Stufe oder stoppt ihn.",
+        "es": "Inicia el Snoo en un nivel o lo detiene."
       },
       "timeout_seconds": 15,
       "fields": [
@@ -151,28 +377,242 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Snoo",
+            "fr": "Snoo",
+            "de": "Snoo",
+            "es": "Snoo"
+          },
+          "required": true
+        },
+        {
+          "key": "level",
+          "type": "select",
+          "label": {
+            "en": "Level",
+            "fr": "Niveau",
+            "de": "Stufe",
+            "es": "Nivel"
+          },
+          "required": true,
+          "default": "baseline",
+          "options": [
+            {
+              "value": "stop",
+              "label": {
+                "en": "Stop",
+                "fr": "Arrêter",
+                "de": "Stoppen",
+                "es": "Detener"
+              }
+            },
+            {
+              "value": "baseline",
+              "label": {
+                "en": "Baseline",
+                "fr": "Base",
+                "de": "Basis",
+                "es": "Base"
+              }
+            },
+            {
+              "value": "level1",
+              "label": {
+                "en": "Level 1",
+                "fr": "Niveau 1",
+                "de": "Stufe 1",
+                "es": "Nivel 1"
+              }
+            },
+            {
+              "value": "level2",
+              "label": {
+                "en": "Level 2",
+                "fr": "Niveau 2",
+                "de": "Stufe 2",
+                "es": "Nivel 2"
+              }
+            },
+            {
+              "value": "level3",
+              "label": {
+                "en": "Level 3",
+                "fr": "Niveau 3",
+                "de": "Stufe 3",
+                "es": "Nivel 3"
+              }
+            },
+            {
+              "value": "level4",
+              "label": {
+                "en": "Level 4",
+                "fr": "Niveau 4",
+                "de": "Stufe 4",
+                "es": "Nivel 4"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "sent",
+          "type": "boolean",
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Comando enviado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_white_noise",
+      "label": {
+        "en": "Set the white noise",
+        "fr": "Régler le bruit blanc",
+        "de": "Weißes Rauschen einstellen",
+        "es": "Ajustar el ruido blanco"
+      },
+      "description": {
+        "en": "Switch the Snoo's white noise on or off.",
+        "fr": "Active ou coupe le bruit blanc du Snoo.",
+        "de": "Schaltet das weiße Rauschen des Snoo ein oder aus.",
+        "es": "Activa o apaga el ruido blanco del Snoo."
+      },
+      "timeout_seconds": 15,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Snoo",
+            "fr": "Snoo",
+            "de": "Snoo",
+            "es": "Snoo"
+          },
+          "required": true
+        },
+        {
+          "key": "state",
+          "type": "select",
+          "label": {
+            "en": "White noise",
+            "fr": "Bruit blanc",
+            "de": "Weißes Rauschen",
+            "es": "Ruido blanco"
+          },
+          "required": true,
+          "default": "on",
+          "options": [
+            {
+              "value": "on",
+              "label": {
+                "en": "On",
+                "fr": "Activé",
+                "de": "An",
+                "es": "Activado"
+              }
+            },
+            {
+              "value": "off",
+              "label": {
+                "en": "Off",
+                "fr": "Coupé",
+                "de": "Aus",
+                "es": "Apagado"
+              }
+            }
+          ]
+        },
+        {
+          "key": "timeout",
+          "type": "number",
+          "label": {
+            "en": "Duration (min)",
+            "fr": "Durée (min)",
+            "de": "Dauer (Min.)",
+            "es": "Duración (min)"
+          },
+          "required": false,
+          "min": 5,
+          "max": 180
+        }
+      ],
+      "outputs": [
+        {
+          "key": "sent",
+          "type": "boolean",
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Comando enviado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_status",
+      "label": {
+        "en": "Refresh the status",
+        "fr": "Rafraîchir l'état",
+        "de": "Status aktualisieren",
+        "es": "Actualizar el estado"
+      },
+      "description": {
+        "en": "Ask the Snoo to report its state now.",
+        "fr": "Demande au Snoo de signaler son état maintenant.",
+        "de": "Fordert den Snoo auf, seinen Zustand jetzt zu melden.",
+        "es": "Pide al Snoo que informe de su estado ahora."
+      },
+      "timeout_seconds": 15,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Snoo",
+            "fr": "Snoo",
+            "de": "Snoo",
+            "es": "Snoo"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "sent",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Comando enviado"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "snoo_status",
+      "label": {
+        "en": "Snoo bassinet",
+        "fr": "Berceau Snoo",
+        "de": "Snoo-Babybett",
+        "es": "Cuna Snoo"
       },
-      "icon": "activity",
+      "description": {
+        "en": "Rocking level, sleep state and white noise, with start and stop buttons.",
+        "fr": "Niveau de bercement, état de sommeil et bruit blanc, avec boutons démarrer et arrêter.",
+        "de": "Schaukelstufe, Schlafstatus und weißes Rauschen, mit Start- und Stopp-Tasten.",
+        "es": "Nivel de balanceo, estado de sueño y ruido blanco, con botones de inicio y parada."
+      },
+      "icon": "moon",
       "action_timeout_seconds": 15
     }
   ]
