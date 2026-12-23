@@ -37,11 +37,25 @@ test('login then device list uses the id token as a bearer', async () => {
     devices.map((d) => [d.serialNumber, d.thingName, d.endpoint]),
     [['S1', 'thing', 'iot.test']],
   );
+  // A silent server must not block the integration: every request has a deadline.
+  for (const { options } of calls) assert.ok(options.signal instanceof AbortSignal);
 });
 
 test('a wrong password is a SnooAuthError', async () => {
   const { cloud } = cloudWith(() => json({ __type: 'NotAuthorizedException' }, 400));
   await assert.rejects(cloud.getDevices(), SnooAuthError);
+});
+
+test('a sign-in answer cut by the deadline is a timeout, not a refusal', async () => {
+  const timeout = new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+  const { cloud } = cloudWith(() => ({
+    ok: true,
+    status: 200,
+    json: async () => {
+      throw timeout;
+    },
+  }));
+  await assert.rejects(cloud.login(), (err) => err === timeout);
 });
 
 test('the token is refreshed before it expires, keeping the refresh token', async () => {

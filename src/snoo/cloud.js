@@ -21,6 +21,8 @@ const MQTT_USERNAME = '?SDK=iOS&Version=2.40.1';
 const TOKEN_MARGIN_MS = 5 * 60 * 1000;
 const RECONNECT_MIN_MS = 5_000;
 const RECONNECT_MAX_MS = 5 * 60 * 1000;
+// `fetch` alone waits up to 5 minutes for a silent server.
+const REQUEST_TIMEOUT_MS = 15_000;
 
 export class SnooAuthError extends Error {}
 
@@ -49,8 +51,13 @@ export class SnooCloud {
         AuthParameters: authParameters,
         ClientId: COGNITO_CLIENT_ID,
       }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    const body = await response.json().catch(() => ({}));
+    const body = await response.json().catch((err) => {
+      // A body cut by the deadline is not an empty answer.
+      if (err?.name === 'TimeoutError') throw err;
+      return {};
+    });
     if (!response.ok || !body.AuthenticationResult) {
       if (body.__type?.includes('NotAuthorized') || body.__type?.includes('UserNotFound')) {
         throw new SnooAuthError('Invalid e-mail or password');
@@ -96,6 +103,7 @@ export class SnooCloud {
     const token = await this.idToken();
     const response = await this.fetch(DEVICES_URL, {
       headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (!response.ok) {
       throw new Error(`Snoo device list failed (HTTP ${response.status})`);
